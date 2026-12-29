@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voedingsimpact calculator</title>
+<style>
+:root{--ink:#17231f;--muted:#68756f;--line:#dce5df;--bg:#f4f7f4;--green:#247a58;--green2:#e7f2eb;--orange:#bd7138;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:32px 18px 56px}
+header{margin-bottom:24px}h1{font-size:clamp(28px,4vw,40px);line-height:1.12;margin:0 0 10px;letter-spacing:-.7px}h2{font-size:20px;margin:0 0 14px}h3{font-size:15px;margin:0 0 6px}.sub{color:var(--muted);max-width:760px;margin:0}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 2px 8px #18332608}
+.field{margin:16px 0}.field label{display:flex;justify-content:space-between;gap:12px;font-weight:650;margin-bottom:7px}.field input{width:100%;accent-color:var(--green)}
+input[type=number]{border:1px solid var(--line);border-radius:9px;padding:10px;width:100%;font:inherit}
+.note{font-size:12px;color:var(--muted)}.days{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.pill{background:var(--green2);color:var(--green);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
+.warning{color:#9a4f18;background:#fff3e8;border:1px solid #f1d6bd;border-radius:10px;padding:10px;font-size:13px;margin-top:12px;display:none}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.metric{border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.metric .label{font-size:12px;color:var(--muted);font-weight:650}.metric .value{font-size:clamp(21px,3vw,29px);font-weight:750;letter-spacing:-.5px;margin:3px 0}.metric .unit{font-size:12px;color:var(--muted)}
+.scenarios{margin-top:18px;overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:650}.good{color:var(--green);font-weight:750}
+.bar{height:8px;background:#edf1ed;border-radius:99px;overflow:hidden;margin-top:7px}.bar span{display:block;height:100%;background:var(--green);border-radius:99px}
+.section{margin-top:18px}.section p{margin:7px 0;color:var(--muted);font-size:13px}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;font-weight:700}details p,details li{font-size:13px;color:var(--muted)}
+footer{margin-top:24px;color:var(--muted);font-size:12px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){main{padding:22px 12px 40px}.card{padding:16px}.results{grid-template-columns:1fr 1fr}.metric{padding:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="pill">Persoonlijke impact · schatting per jaar</div>
+  <h1>Wat is de milieu-impact van jouw voedingspatroon?</h1>
+  <p class="sub">Vul je gemiddelde week in. De calculator toont je geschatte jaarlijkse impact, wat één extra vegetarische dag oplevert en wat het verschil is met volledig vegetarisch eten.</p>
+</header>
+<div class="layout">
+  <section class="card">
+    <h2>Jouw voedingspatroon</h2>
+    <div class="field">
+      <label for="chicken">Dagen kip per week <strong id="chickenVal">3</strong></label>
+      <input id="chicken" type="range" min="0" max="7" step="1" value="3">
+    </div>
+    <div class="field">
+      <label for="beef">Dagen rundvlees per week <strong id="beefVal">0</strong></label>
+      <input id="beef" type="range" min="0" max="7" step="1" value="0">
+    </div>
+    <div class="field">
+      <label for="pork">Dagen varkensvlees per week <strong id="porkVal">0</strong></label>
+      <input id="pork" type="range" min="0" max="7" step="1" value="0">
+    </div>
+    <div class="field">
+      <label for="veg">Vegetarische dagen per week <strong id="vegVal">4</strong></label>
+      <input id="veg" type="range" min="0" max="7" step="1" value="4">
+    </div>
+    <div class="days"><span class="pill" id="dayTotal">7 van 7 dagen ingevuld</span></div>
+    <div class="warning" id="warning">Het totaal moet precies 7 dagen zijn. Pas de verdeling aan.</div>
+    <div class="field">
+      <label for="portion">Gemiddelde portie vlees <strong><span id="portionVal">150</span> g</strong></label>
+      <input id="portion" type="range" min="50" max="300" step="25" value="150">
+      <div class="note">Gram vlees op een dag waarop je vlees eet.</div>
+    </div>
+    <p class="note">Startinstelling: 3 dagen kip, 0 dagen rundvlees, 0 dagen varkensvlees en 4 vegetarische dagen. Als je een vleessoort aanpast, wordt het aantal vegetarische dagen automatisch aangepast zodat het totaal 7 blijft.</p>
+  </section>
+  <section class="card">
+    <h2>Jouw geschatte jaarlijkse impact</h2>
+    <div class="results" id="currentMetrics"></div>
+    <div class="section">
+      <h3>Vergelijk de drie scenario's</h3>
+      <p>De extra vegetarische dag wordt naar verhouding afgetrokken van je huidige vleesdagen.</p>
+      <div class="scenarios">
+        <table>
+          <thead><tr><th>Indicator</th><th>Nu</th><th>+1 vegadag</th><th>Volledig veg.</th></tr></thead>
+          <tbody id="scenarioRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+<section class="card section">
+  <h2>Wat levert één extra vegetarische dag op?</h2>
+  <div class="results" id="savingMetrics"></div>
+  <p class="note" id="savingText"></p>
+</section>
+<section class="card section">
+  <h2>En als je volledig vegetarisch eet?</h2>
+  <div class="results" id="fullMetrics"></div>
+  <p class="note" id="fullText"></p>
+</section>
+<section class="card section">
+  <h2>Hoe moet je deze uitkomsten lezen?</h2>
+  <p>De calculator gebruikt gemiddelde waarden uit een Britse voedingsstudie. Het is een scenario-inschatting, geen individuele levenscyclusanalyse van precies jouw boodschappen.</p>
+  <p>De milieucijfers worden berekend door je aandeel vleesdagen te gebruiken om te interpoleren tussen de gemiddelde groep 'medium meat-eaters' en de gemiddelde vegetariërs. Daardoor is het onderscheid tussen kip en rundvlees op dit moment niet verwerkt in de milieu-indicatoren. De soort vlees beïnvloedt wel de berekening van dierenlevens waar een factor beschikbaar is.</p>
+  <p>De portiegrootte wordt gebruikt voor de hoeveelheid vlees en de schatting van dierenlevens. De benchmark voor milieu-impact is gebaseerd op complete voedingspatronen en wordt niet rechtstreeks vermenigvuldigd met gram vlees. Dit voorkomt dat de productvoetafdruk en de dieetbenchmark dubbel worden geteld.</p>
+  <details>
+    <summary>Bronnen en aannames</summary>
+    <ul>
+      <li>Scarborough et al. (2023), Nature Food: 55.504 Britse volwassenen; milieuresultaten gestandaardiseerd op 2.000 kcal per dag. Vergelijking: vegetariërs versus medium meat-eaters.</li>
+      <li>Jaarlijkse factoren zijn de dagelijkse medianen uit de studie × 365. CO₂e: 4,16 kg/dag voor vegetariërs en 7,04 kg/dag voor medium meat-eaters.</li>
+      <li>Landgebruik: 6,01 versus 11,28 m² per dag. Water: 0,53 versus 0,78 m³ per dag. Eutrofiëring: 17,27 versus 29,61 g PO₄e per dag. Biodiversiteit: 2,08 versus 2,77 × 10⁻¹² potentiële soortuitstervingen per dag.</li>
+      <li>Dierenlevens: indicatieve factoren 0,66 dierenlevens per kg kip en 0,42 per kg varkensvlees, op basis van Faunalytics. Dit is een modelmatige toerekening, geen gegarandeerde daling van het aantal geslachte dieren.</li>
+      <li>Voor rundvlees is in deze versie geen dierenfactor opgenomen. Rundvlees telt daarom nog niet mee in de dierenlevensschatting.</li>
+      <li>Water omvat een water-footprintindicator en is niet gelijk aan uitsluitend schaars drink- of irrigatiewater.</li>
+    </ul>
+  </details>
+</section>
+<footer>Indicatieve calculator · bedoeld voor inzicht en vergelijking. Resultaten veranderen automatisch bij het aanpassen van de invoer.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const inputs=['chicken','beef','pork','veg','portion'];
+const daily={
+ ghg:[7.04,4.16], land:[11.28,6.01], water:[780,530],
+ eutro:[29.61,17.27], bio:[2.77,2.08]
+};
+const labels=[
+ ['ghg','Broeikasgassen','kg CO₂e'],
+ ['land','Landgebruik','m²-jaar'],
+ ['water','Water-footprint','liter'],
+ ['eutro','Watervervuiling','g PO₄e'],
+ ['bio','Biodiversiteitsindicator','×10⁻¹² soortuitstervingen']
+];
+const fmt=(n,d=0)=>new Intl.NumberFormat('nl-NL',{maximumFractionDigits:d,minimumFractionDigits:d}).format(n);
+function read(){return {c:+$('chicken').value,b:+$('beef').value,pork:+$('pork').value,v:+$('veg').value,p:+$('portion').value}}
+function share(x){return (x.c+x.b+x.pork)/7}
+function values(meatShare){let out={};for(const [k,a] of Object.entries(daily)){out[k]=(a[1]+(a[0]-a[1])*meatShare)*365;}return out}
+function animalLives(x){return (x.c*0.66+x.pork*0.42)*52*x.p/1000}
+function displayMetric(k,val,small=false){const item=labels.find(x=>x[0]===k);let n=val;if(k==='bio')n=val;else if(k==='ghg'||k==='land')n=val;else if(k==='water')n=val;else if(k==='eutro')n=val;return `<div class="metric"><div class="label">${item[1]}</div><div class="value">${fmt(n,k==='bio'?1:0)}</div><div class="unit">${item[2]} per jaar</div></div>`}
+function render(){
+ let x=read(),total=x.c+x.b+x.pork+x.v,ok=total===7;
+ $('chickenVal').textContent=x.c;$('beefVal').textContent=x.b;$('porkVal').textContent=x.pork;$('vegVal').textContent=x.v;$('portionVal').textContent=x.p;
+ $('dayTotal').textContent=`${total} van 7 dagen ingevuld`;
+ $('warning').style.display=ok?'none':'block';
+ if(!ok){$('currentMetrics').innerHTML='';$('scenarioRows').innerHTML='';$('savingMetrics').innerHTML='';$('fullMetrics').innerHTML='';return}
+ let s=share(x),cur=values(s),one=values(Math.max(0,s-1/7)),full=values(0);
+ let curAnimals=animalLives(x);
+ let meatDays=x.c+x.b+x.pork;
+ let reduction=meatDays>0?1/7:0;
+ let oneAnimals=curAnimals*(1-reduction);
+ let fullAnimals=0;
+ $('currentMetrics').innerHTML=labels.map(([k])=>displayMetric(k,cur[k])).join('')+
+ `<div class="metric"><div class="label">Dierenlevens kip en varken (schatting)</div><div class="value">${fmt(curAnimals,1)}</div><div class="unit">verwachte dierenlevens per jaar</div></div>`;
+ $('scenarioRows').innerHTML=labels.map(([k,name,unit])=>`<tr><td>${name}</td><td>${fmt(cur[k],k==='bio'?1:0)}</td><td>${fmt(one[k],k==='bio'?1:0)}</td><td>${fmt(full[k],k==='bio'?1:0)}</td></tr>`).join('')+
+ `<tr><td>Dierenlevens kip en varken*</td><td>${fmt(curAnimals,1)}</td><td>${fmt(oneAnimals,1)}</td><td>${fmt(fullAnimals,1)}</td></tr>`;
+ $('savingMetrics').innerHTML=labels.map(([k])=>displayMetric(k,cur[k]-one[k])).join('')+
+ `<div class="metric"><div class="label">Verwachte dierenlevens kip en varken vermeden*</div><div class="value">${fmt(curAnimals-oneAnimals,1)}</div><div class="unit">per jaar</div></div>`;
+ $('savingText').textContent=`Eén extra vegetarische dag vervangt in dit model één vleesdag. De vermindering wordt naar verhouding over de huidige vleessoorten verdeeld. De dierenlevensberekening omvat kip en varkensvlees.`;
+ $('fullMetrics').innerHTML=labels.map(([k])=>displayMetric(k,cur[k]-full[k])).join('')+
+ `<div class="metric"><div class="label">Verwachte dierenlevens kip en varken vermeden*</div><div class="value">${fmt(curAnimals,1)}</div><div class="unit">per jaar ten opzichte van nu</div></div>`;
+ $('fullText').textContent=`Het verschil met volledig vegetarisch is het verschil tussen jouw huidige aandeel vleesdagen (${fmt(s*100,0)}%) en 0%. De vegetarische benchmark bevat gemiddeld zuivel en eieren.`;
+}
+['chicken','beef','pork'].forEach(id=>['input','change'].forEach(evt=>$(id).addEventListener(evt,()=>{
+  const meat=+$('chicken').value + +$('beef').value + +$('pork').value;
+  if(meat>7){$(id).value=Math.max(0,+$(id).value-(meat-7));}
+  $('veg').value=7-(+$('chicken').value + +$('beef').value + +$('pork').value);
+  render();
+}))); 
+['input','change'].forEach(evt=>$('veg').addEventListener(evt,()=>{
+  const target=7-+$('veg').value;
+  const other=+$('beef').value + +$('pork').value;
+  $('chicken').value=Math.max(0,Math.min(7-other,target));
+  $('veg').value=7-(+$('chicken').value + other);
+  render();
+}));
+['input','change'].forEach(evt=>$('portion').addEventListener(evt,render));
+render();
+</script>
+</body></html>
